@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLINKO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+:root{--bg:#0a0a0f;--sur:#111118;--pan:#16161f;--brd:#2a2a3a;--acc:#f5c842;--grn:#00e676;--red:#ff1744;--txt:#e8e8f0;--mut:#666680}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Space Mono',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.15em;color:var(--acc);text-shadow:0 0 24px rgba(245,200,66,.4)}
+.bal{display:flex;align-items:center;gap:10px;background:var(--pan);border:1px solid var(--brd);border-radius:8px;padding:8px 18px}
+.bal-lbl{color:var(--mut);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em}
+#balDisp{font-size:1.3rem;font-weight:700;color:var(--acc)}
+.layout{display:flex;gap:20px;padding:20px;width:100%;max-width:1080px}
+.sidebar{width:230px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--pan);border:1px solid var(--brd);border-radius:12px;padding:18px}
+.ctitle{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.15em;color:var(--mut);margin-bottom:12px}
+.igrp{margin-bottom:12px}
+.ilbl{font-size:.62rem;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;display:block}
+input[type=number]{width:100%;background:var(--sur);border:1px solid var(--brd);border-radius:6px;color:var(--txt);font-family:'Space Mono',monospace;font-size:.92rem;padding:9px 12px;outline:none;transition:border-color .2s}
+input[type=number]:focus{border-color:var(--acc)}
+.qbets{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.qbets button,.rbtn,.rowbtn{background:var(--sur);border:1px solid var(--brd);border-radius:4px;color:var(--mut);font-family:'Space Mono',monospace;font-size:.62rem;padding:5px 8px;cursor:pointer;transition:all .15s}
+.qbets button:hover,.rowbtn:hover{border-color:var(--acc);color:var(--acc)}
+.rsel{display:flex;gap:5px}
+.rbtn{flex:1;padding:7px 0;border-radius:6px;text-align:center;font-size:.62rem}
+.rbtn.al{border-color:var(--grn);color:var(--grn);background:rgba(0,230,118,.08)}
+.rbtn.am{border-color:var(--acc);color:var(--acc);background:rgba(245,200,66,.08)}
+.rbtn.ah{border-color:var(--red);color:var(--red);background:rgba(255,23,68,.08)}
+.rowsel{display:flex;gap:5px;flex-wrap:wrap}
+.rowbtn.active{border-color:var(--acc);color:var(--acc);background:rgba(245,200,66,.08)}
+input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin-top:4px}
+.bcnt{font-size:1.1rem;font-weight:700;color:var(--acc);text-align:center;margin-top:5px}
+.dropbtn{width:100%;padding:14px;background:var(--acc);border:none;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.15em;color:#000;cursor:pointer;transition:all .2s;box-shadow:0 4px 18px rgba(245,200,66,.3);margin-top:4px}
+.dropbtn:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(245,200,66,.5)}
+.dropbtn:active{transform:translateY(0)}
+.dropbtn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--brd);font-size:.7rem}
+.srow:last-child{border-bottom:none}
+.slbl{color:var(--mut)}
+.sval{font-weight:700}
+.sval.p{color:var(--grn)}
+.sval.n{color:var(--red)}
+.cw{flex:1;display:flex;flex-direction:column;gap:10px;align-items:center}
+#gc{border-radius:12px;border:1px solid var(--brd);background:var(--sur);display:block;cursor:crosshair}
+.feed{width:100%;max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.feed::-webkit-scrollbar{width:3px}
+.feed::-webkit-scrollbar-thumb{background:var(--brd);border-radius:2px}
+.fitem{display:flex;justify-content:space-between;align-items:center;padding:5px 11px;border-radius:6px;font-size:.68rem;animation:si .3s ease;background:var(--pan);border:1px solid var(--brd)}
+.fitem.w{border-color:rgba(0,230,118,.3)}
+.fitem.l{border-color:rgba(255,23,68,.2)}
+.fmult{font-weight:700;font-size:.82rem}
+@keyframes si{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.toast{position:fixed;bottom:28px;right:28px;padding:12px 22px;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;z-index:1000;transform:translateY(16px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.w{background:var(--grn);color:#000}
+.toast.l{background:var(--red);color:#fff}
+#tip{position:fixed;background:#1a1a28;border:1px solid var(--brd);border-radius:8px;padding:8px 14px;font-size:.72rem;pointer-events:none;z-index:999;opacity:0;transition:opacity .15s;white-space:nowrap;line-height:1.6}
+#tip.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⬡ PLINKO</div>
+  <div class="bal"><span class="bal-lbl">Saldo</span><span id="balDisp">€ 1.000,00</span></div>
+</header>
+<div class="layout">
+  <div class="sidebar">
+    <div class="card">
+      <div class="ctitle">Aposta</div>
+      <div class="igrp">
+        <label class="ilbl">Valor por Bola (€)</label>
+        <input type="number" id="betAmt" value="10" min="0.01" step="0.01">
+        <div class="qbets">
+          <button onclick="mulBet(.5)">½</button>
+          <button onclick="mulBet(2)">2×</button>
+          <button onclick="setBet(5)">5</button>
+          <button onclick="setBet(10)">10</button>
+          <button onclick="setBet(50)">50</button>
+          <button onclick="setMaxBet()">MAX</button>
+        </div>
+      </div>
+      <div class="igrp">
+        <label class="ilbl">Risco</label>
+        <div class="rsel">
+          <button class="rbtn al" id="r-low" onclick="setRisk('low')">Baixo</button>
+          <button class="rbtn" id="r-medium" onclick="setRisk('medium')">Médio</button>
+          <button class="rbtn" id="r-high" onclick="setRisk('high')">Alto</button>
+        </div>
+      </div>
+      <div class="igrp">
+        <label class="ilbl">Linhas</label>
+        <div class="rowsel" id="rowSel"></div>
+      </div>
+      <div class="igrp">
+        <label class="ilbl">Bolas: <span id="bcDisp">1</span></label>
+        <input type="range" id="bslider" min="1" max="10" value="1"
+          oninput="document.getElementById('bcDisp').textContent=this.value">
+      </div>
+      <button class="dropbtn" id="dropBtn" onclick="drop()">SOLTAR BOLAS</button>
+    </div>
+    <div class="card">
+      <div class="ctitle">Estatísticas</div>
+      <div class="srow"><span class="slbl">Total Bolas</span><span class="sval" id="sT">0</span></div>
+      <div class="srow"><span class="slbl">Apostado</span><span class="sval" id="sW">€ 0,00</span></div>
+      <div class="srow"><span class="slbl">Recebido</span><span class="sval" id="sR">€ 0,00</span></div>
+      <div class="srow"><span class="slbl">Lucro/Perda</span><span class="sval" id="sP">€ 0,00</span></div>
+      <div class="srow"><span class="slbl">Maior Mult.</span><span class="sval p" id="sB">—</span></div>
+    </div>
+  </div>
+  <div class="cw">
+    <canvas id="gc"></canvas>
+    <div class="feed" id="feed"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+
+<script>
+const MULTS={
+  low:{
+    8:[5.6,2.1,1.1,1.0,0.5,1.0,1.1,2.1,5.6],
+    10:[8.9,3.0,1.4,1.1,1.0,0.5,1.0,1.1,1.4,3.0,8.9],
+    12:[10,3.0,1.6,1.4,1.1,1.0,0.5,1.0,1.1,1.4,1.6,3.0,10],
+    14:[7.1,4.0,1.9,1.4,1.3,1.1,1.0,0.5,1.0,1.1,1.3,1.4,1.9,4.0,7.1],
+    16:[16,9.0,2.0,1.4,1.4,1.2,1.1,1.0,0.5,1.0,1.1,1.2,1.4,1.4,2.0,9.0,16]
+  },
+  medium:{
+    8:[13,3.0,1.3,0.7,0.4,0.7,1.3,3.0,13],
+    10:[22,5.0,2.0,1.4,0.6,0.4,0.6,1.4,2.0,5.0,22],
+    12:[33,11,4.0,2.0,1.1,0.6,0.3,0.6,1.1,2.0,4.0,11,33],
+    14:[58,15,7.0,2.0,1.5,1.1,0.5,0.3,0.5,1.1,1.5,2.0,7.0,15,58],
+    16:[110,41,10,5.0,3.0,1.5,1.0,0.5,0.3,0.5,1.0,1.5,3.0,5.0,10,41,110]
+  },
+  high:{
+    8:[29,4.0,1.5,0.3,0.2,0.3,1.5,4.0,29],
+    10:[76,10,3.0,0.9,0.3,0.2,0.3,0.9,3.0,10,76],
+    12:[170,24,5.0,2.0,0.5,0.2,0.2,0.2,0.5,2.0,5.0,24,170],
+    14:[420,56,18,5.0,2.0,0.4,0.2,0.2,0.2,0.4,2.0,5.0,18,56,420],
+    16:[1000,130,26,9.0,4.0,2.0,0.2,0.2,0.2,0.2,0.2,2.0,4.0,9.0,26,130,1000]
+  }
+};
+
+// Binomial probability: P(k deflections right out of N rows)
+function slotProbs(n){
+  return Array.from({length:n+1},(_,k)=>{
+    let c=1;
+    for(let i=0;i<k;i++) c=c*(n-i)/(i+1);
+    return c/Math.pow(2,n);
+  });
+}
+
+let bal=1000, risk='low', rows=16, balls=[], raf=null;
+let stats={total:0,wagered:0,won:0,best:null}, hovBucket=-1;
+
+const cv=document.getElementById('gc'), cx=cv.getContext('2d');
+const W=560,H=570; cv.width=W; cv.height=H;
+const TP=58,BP=58,SP=28,PR=4.5,BR=7,G=0.28,BNC=0.42;
+
+function getPegs(r){
+  const out=[],uh=H-TP-BP,uw=W-SP*2;
+  for(let i=0;i<r;i++){
+    const n=i+3,y=TP+(uh/(r-1))*i,rw=uw*(n/(r+2));
+    for(let j=0;j<n;j++) out.push({x:(W-rw)/2+(rw/(n-1))*j,y});
+  }
+  return out;
+}
+function getBuckets(r){
+  const ms=MULTS[risk][r],bw=(W-SP*2)/ms.length;
+  return ms.map((mult,i)=>({x:SP+bw*i,w:bw,mult}));
+}
+function mCol(m){
+  return m>=10?'#ff4d4d':m>=3?'#ff9f43':m>=1.5?'#f5c842':m>=1?'#54a0ff':'#636e72';
+}
+
+function draw(){
+  cx.clearRect(0,0,W,H);
+  const g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0e0e18'); g.addColorStop(1,'#111120');
+  cx.fillStyle=g; cx.fillRect(0,0,W,H);
+
+  getPegs(rows).forEach(p=>{
+    cx.beginPath(); cx.arc(p.x,p.y,PR,0,Math.PI*2);
+    cx.fillStyle='#4a4a6a'; cx.fill();
+    cx.beginPath(); cx.arc(p.x-1,p.y-1,PR*.45,0,Math.PI*2);
+    cx.fillStyle='rgba(180,180,255,.28)'; cx.fill();
+  });
+
+  const bh=34,by=H-BP+5;
+  getBuckets(rows).forEach((b,i)=>{
+    const col=mCol(b.mult),hov=i===hovBucket;
+    cx.fillStyle=hov?col+'55':col+'20';
+    cx.beginPath(); cx.roundRect(b.x+1,by,b.w-2,bh,4); cx.fill();
+    cx.strokeStyle=hov?col+'dd':col+'77'; cx.lineWidth=1.5; cx.stroke();
+    cx.fillStyle=col;
+    cx.font=`bold ${b.w<34?8:10}px Space Mono`;
+    cx.textAlign='center'; cx.textBaseline='middle';
+    cx.fillText((b.mult>=10?b.mult.toFixed(0):b.mult)+'x',b.x+b.w/2,by+bh/2);
+  });
+
+  const COLS=['#f5c842','#ff6b35','#54a0ff','#00e676','#ff4d4d','#a29bfe','#fd79a8','#fdcb6e','#00cec9','#6c5ce7'];
+  balls.forEach(b=>{
+    if(!b.on) return;
+    const gr=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,BR*2.5);
+    gr.addColorStop(0,b.col+'70'); gr.addColorStop(1,'transparent');
+    cx.beginPath(); cx.arc(b.x,b.y,BR*2.5,0,Math.PI*2); cx.fillStyle=gr; cx.fill();
+    cx.beginPath(); cx.arc(b.x,b.y,BR,0,Math.PI*2); cx.fillStyle=b.col; cx.fill();
+    cx.beginPath(); cx.arc(b.x-2,b.y-2,BR*.38,0,Math.PI*2);
+    cx.fillStyle='rgba(255,255,255,.5)'; cx.fill();
+  });
+}
+
+function mkBall(bet,ci){
+  const COLS=['#f5c842','#ff6b35','#54a0ff','#00e676','#ff4d4d','#a29bfe','#fd79a8','#fdcb6e','#00cec9','#6c5ce7'];
+  return{x:W/2+(Math.random()-.5)*4,y:TP-20,vx:(Math.random()-.5)*.5,vy:1,on:true,done:false,bet,col:COLS[ci%10]};
+}
+
+function step(b){
+  if(!b.on) return;
+  b.vy+=G; b.x+=b.vx; b.y+=b.vy;
+  if(b.x-BR<SP){b.x=SP+BR;b.vx=Math.abs(b.vx)*BNC+.3;}
+  if(b.x+BR>W-SP){b.x=W-SP-BR;b.vx=-Math.abs(b.vx)*BNC-.3;}
+  getPegs(rows).forEach(p=>{
+    const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy),mn=BR+PR;
+    if(d<mn){
+      const nx=dx/d,ny=dy/d;
+      b.x=p.x+nx*(mn+.5); b.y=p.y+ny*(mn+.5);
+      const dot=b.vx*nx+b.vy*ny;
+      b.vx=(b.vx-2*dot*nx)*BNC+(Math.random()-.5)*.8;
+      b.vy=(b.vy-2*dot*ny)*BNC;
+      if(b.vy<.5) b.vy=.5;
+    }
+  });
+  const by=H-BP+5;
+  if(b.y+BR>=by&&!b.done){
+    b.done=true;
+    const bs=getBuckets(rows);
+    const hit=bs.find(bk=>b.x>=bk.x&&b.x<bk.x+bk.w)||bs[Math.floor(Math.random()*bs.length)];
+    const pay=b.bet*hit.mult;
+    bal+=pay; stats.total++; stats.wagered+=b.bet; stats.won+=pay;
+    if(!stats.best||hit.mult>stats.best) stats.best=hit.mult;
+    updBal(); updStats(); addFeed(b.bet,hit.mult,pay,b.col);
+    b.on=false; chkDone();
+  }
+  if(b.y>H+50){b.on=false;chkDone();}
+}
+
+function chkDone(){
+  if(!balls.some(b=>b.on)){
+    document.getElementById('dropBtn').disabled=false;
+    cancelAnimationFrame(raf); raf=null;
+  }
+}
+function loop(){balls.forEach(step);draw();balls.some(b=>b.on)?raf=requestAnimationFrame(loop):chkDone();}
+
+function drop(){
+  const bet=parseFloat(document.getElementById('betAmt').value);
+  const n=parseInt(document.getElementById('bslider').value);
+  if(isNaN(bet)||bet<=0){toast('Aposta inválida!','l');return;}
+  if(bet*n>bal){toast('Saldo insuficiente!','l');return;}
+  bal-=bet*n; updBal();
+  document.getElementById('dropBtn').disabled=true;
+  balls=[];
+  for(let i=0;i<n;i++) setTimeout(()=>{balls.push(mkBall(bet,i));if(!raf)raf=requestAnimationFrame(loop);},i*180);
+}
+
+function setRisk(r){
+  risk=r;
+  ['low','medium','high'].forEach(x=>{
+    document.getElementById('r-'+x).className='rbtn'+(x===r?' '+(x==='low'?'al':x==='medium'?'am':'ah'):'');
+  });
+  draw();
+}
+function setRows(r){
+  rows=r;
+  document.querySelectorAll('.rowbtn').forEach(b=>b.classList.toggle('active',+b.dataset.r===r));
+  draw();
+}
+function setBet(v){document.getElementById('betAmt').value=v;}
+function mulBet(m){
+  const el=document.getElementById('betAmt');
+  el.value=Math.max(0.01,Math.round(parseFloat(el.value||0)*m*100)/100);
+}
+function setMaxBet(){
+  const n=parseInt(document.getElementById('bslider').value);
+  document.getElementById('betAmt').value=Math.floor(bal/n*100)/100;
+}
+
+function fmt(v){return'€\u00A0'+v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function updBal(){document.getElementById('balDisp').textContent=fmt(bal);}
+function updStats(){
+  document.getElementById('sT').textContent=stats.total;
+  document.getElementById('sW').textContent=fmt(stats.wagered);
+  document.getElementById('sR').textContent=fmt(stats.won);
+  const pr=stats.won-stats.wagered,el=document.getElementById('sP');
+  el.textContent=(pr>=0?'+':'')+fmt(pr);
+  el.className='sval '+(pr>=0?'p':'n');
+  document.getElementById('sB').textContent=stats.best!==null?stats.best+'x':'—';
+}
+function addFeed(bet,mult,pay,col){
+  const fd=document.getElementById('feed'),pr=pay-bet,d=document.createElement('div');
+  d.className='fitem '+(pr>=0?'w':'l');
+  d.innerHTML=`<span style="color:${col}">●</span><span>${fmt(bet)}</span><span class="fmult" style="color:${mCol(mult)}">${mult}×</span><span style="color:${pr>=0?'var(--grn)':'var(--red)'}">${pr>=0?'+':''}${fmt(pr)}</span>`;
+  fd.prepend(d);
+  if(fd.children.length>30) fd.removeChild(fd.lastChild);
+}
+function toast(msg,t){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+t+' show';
+  setTimeout(()=>el.className='toast',2400);
+}
+
+// Hover tooltip on buckets
+const tip=document.getElementById('tip');
+cv.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const by=H-BP+5,bh=34,bs=getBuckets(rows),probs=slotProbs(rows);
+  let found=-1;
+  if(my>=by&&my<=by+bh) bs.forEach((b,i)=>{if(mx>=b.x&&mx<b.x+b.w)found=i;});
+  if(found>=0){
+    hovBucket=found;
+    const b=bs[found],pct=probs[found]*100;
+    const ps=pct<0.01?'<0.01%':pct.toFixed(pct<1?2:1)+'%';
+    tip.innerHTML=`<span style="color:${mCol(b.mult)};font-weight:700">${b.mult}×</span>&nbsp;&nbsp;Prob: <b style="color:var(--txt)">${ps}</b>`;
+    tip.className='show';
+    tip.style.left=(e.clientX+14)+'px';
+    tip.style.top=(e.clientY-40)+'px';
+  } else {
+    hovBucket=-1; tip.className='';
+  }
+  draw();
+});
+cv.addEventListener('mouseleave',()=>{hovBucket=-1;tip.className='';draw();});
+
+// Init
+(function(){
+  const rs=document.getElementById('rowSel');
+  [8,10,12,14,16].forEach(r=>{
+    const b=document.createElement('button');
+    b.className='rowbtn'+(r===16?' active':'');
+    b.dataset.r=r; b.textContent=r;
+    b.onclick=()=>setRows(r); rs.appendChild(b);
+  });
+  updBal(); updStats(); draw();
+})();
+</script>
+</body>
+</html>
